@@ -30,7 +30,6 @@ def create_preprocessor(scale_numeric=False):
 
     #Array containing the column names of the categorical features
     categorical_features = [
-        "Pclass",
         "Sex",
         "Embarked"
     ]

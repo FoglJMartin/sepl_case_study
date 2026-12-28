@@ -224,3 +224,8 @@ __marimo__/
 
 # PDF
 *.pdf
+
+# Images
+*.jpeg
+*.png
+*.jpg

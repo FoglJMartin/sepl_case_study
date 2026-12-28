@@ -5,6 +5,7 @@ This file contains the following functions:
     - predict
 """
 import joblib
+import pandas as pd
 
 
 def load_model():
@@ -15,7 +16,7 @@ def load_model():
     -------
     model: model.pkl file from the models folder
     """
-    return joblib.load(r"..\models\model.pkl")
+    return joblib.load(r".\models\model.pkl")
 
 def predict(model, passenger_data):
     """
@@ -32,3 +33,19 @@ def predict(model, passenger_data):
     """
     prediction = model.predict(passenger_data)
     return prediction
+
+def main():
+    passenger_data = pd.DataFrame([{
+    "Age": 25,
+    "SibSp": 0,
+    "Parch": 0,
+    "Fare": None,
+    "Pclass": 3,
+    "Sex": "female",
+    "Embarked": "S"
+    }])
+    model = load_model()
+    prediction = predict(model, passenger_data)
+    print("Predicted value was ", prediction)
+    
+main()
