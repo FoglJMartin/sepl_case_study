@@ -14,7 +14,7 @@ from preprocessing import create_preprocessor
 
 
 #Load the titanic csv file
-df = pd.read_csv(r"..\data\raw\titanic.csv")
+df = pd.read_csv(r".\data\raw\titanic.csv")
 
 #Separate features and target
 #Drop a few columns, that are not needed
@@ -40,7 +40,7 @@ model = Pipeline([
 model.fit(X_train, y_train)
 
 #Save model
-joblib.dump(model, r"..\models\model.pkl")
+joblib.dump(model, r".\models\model.pkl")
 
 print("Model saved successfully!")
 
