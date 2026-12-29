@@ -1,6 +1,7 @@
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import Literal
+import logging
 
 import ml.model as ml
 
@@ -10,16 +11,22 @@ import ml.model as ml
 class PassengerBase(BaseModel):
     """Base Model for Passenger data"""
     #TODO - Change the fields
-    title: str = Field(..., min_length=1, max_length=200)
-    overview: str = Field(..., min_length=1, max_length=2000)
-    year: int = Field(..., ge=0, le=2100)
-    rating: float = Field(..., ge=0, le=10)
-    category: str = Field(..., min_length=1, max_length=50)
+    age: int = Field(..., ge=1, le=100, title="Passenger's Age", description="The age must be between 1 and 100.")
+    sibsp: int = Field(..., ge=0, title="No. of Sibling/Spouse", description="Number of siblings and spouses of the passenger") #NOTE - Not sure if there are other check
+    parch: int = Field(..., ge=0, title="No. of Parent/Children", description="Number of parents and children of the passenger")
+    fare: float = Field(..., ge=1.0, title="Fare", description="Price of the ticket")
+    sex: Literal['female', 'male'] = Field(..., title="Passenger's sex", description="Passenger's sex has to be female or male.")
+    #TODO - Not sure, if literal or just str
+    embarked: Literal['S', 'Q', 'C'] = Field(..., title="Port of embarkation", description="Port of embarkation has to be S, Q or C.")
       
+#TODO - Not sure if TaskIdBase and PredictionBase needed      
+class TaskIdBase(BaseModel):
+    """Base Model for REDIS task id"""
+    task_id: float = Field(...)
+    
 class PredictionBase(BaseModel):
-    """Base Model for Prediction result"""
-    #TODO - Not sure if needed
-    rating: float = Field(..., ge=0, le=10)
+    """Base Model for Prediction value"""
+    prediction: float = Field(...)
     
 # ============================================================================
 # 2) In-Memory Datenbank (Liste von Büchern)
@@ -43,14 +50,14 @@ app = FastAPI(
 
 @app.get("/")
 def root():
-    """Willkommens-Nachricht"""
+    """Welcome Message"""
     return {
-        "message": "Willkommen zur Books API!",
-        "docs": "Gehen Sie zu /docs für die interaktive Dokumentation"
+        "message": "Welcome to the Titanic survivor predictor API!",
+        "docs": "Go to /docs for the interactive documentation"
     }
 
-@app.post("/books", response_model=List[Book], status_code=201)
-def create_book(book: BookCreate):
+@app.post("/predict", response_model=TaskIdBase, status_code=201)
+def predict_survivorship(passenger: PassengerBase):
     """
     Erstellt ein neues Buch.
     
@@ -61,15 +68,26 @@ def create_book(book: BookCreate):
     - **rating**: Bewertung (0-10)
     - **category**: Kategorie (z.B. sci-fi, fantasy, etc.)
     """
-    # Prüfen, ob ID bereits existiert
-    if any(b.id == book.id for b in books_db):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Buch mit ID {book.id} existiert bereits"
-        )
-    
-    # Neues Buch zur Datenbank hinzufügen
-    new_book = Book(**book.model_dump())
-    books_db.append(new_book)
+    #TODO 
+    #POST /predict
+    # Accepts input JSON
+    # Validates it using Pydantic models
+    # Pushes a job into a Redis queue
+    # Returns a task_id
     
     return books_db
+
+
+@app.get("/result/{task_id}", response_model=PredictionBase, status_code=201)
+def get_prediction_result(task_id: int):
+    #TODO - implement
+    
+    #GET /result/{task_id}
+    #Retrieves the prediction result from Redis
+    #Returns the final output
+
+#What you must implement
+#A proper FastAPI project structure - done?
+#Type-hinted Pydantic request/response models - done?
+#Clear error handling
+#Logging using Python’s logging module
