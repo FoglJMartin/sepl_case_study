@@ -21,13 +21,13 @@ from pydantic import BaseModel, Field
 # ============================================================================
 class PassengerBase(BaseModel):
     """Base Model for Passenger data"""
-    age: int = Field(..., ge=1, le=100, title="Passenger's Age", description="The age must be between 1 and 100.")
-    sibsp: int = Field(..., ge=0, title="No. of Sibling/Spouse", description="Number of siblings and spouses of the passenger")
-    parch: int = Field(..., ge=0, title="No. of Parent/Children", description="Number of parents and children of the passenger")
-    fare: float = Field(..., ge=1.0, title="Fare", description="Price of the ticket")
-    sex: Literal['female', 'male'] = Field(..., title="Passenger's sex", description="Passenger's sex has to be female or male.")
-    #TODO - Not sure, if literal or just str
-    embarked: Literal['S', 'Q', 'C'] = Field(..., title="Port of embarkation", description="Port of embarkation has to be S, Q or C.")
+    Age: int = Field(..., ge=1, le=100, title="Passenger's Age", description="The age must be between 1 and 100.")
+    SibSp: int = Field(..., ge=0, title="No. of Sibling/Spouse", description="Number of siblings and spouses of the passenger")
+    Parch: int = Field(..., ge=0, title="No. of Parent/Children", description="Number of parents and children of the passenger")
+    Fare: float = Field(..., ge=1.0, title="Fare", description="Price of the ticket")
+    Sex: Literal['female', 'male'] = Field(..., title="Passenger's sex", description="Passenger's sex has to be female or male.")
+    #NOTE - Not sure, if literal or just str
+    Embarked: Literal['S', 'Q', 'C'] = Field(..., title="Port of embarkation", description="Port of embarkation has to be S, Q or C.")
       
 # ============================================================================
 # 2) Logging Setup
@@ -45,6 +45,17 @@ logging.config.fileConfig(
 #Created logger object for logging
 logger = logging.getLogger(__name__)
 
+
+# ============================================================================
+# 3) FastAPI App and REDIS 
+# ============================================================================
+
+app = FastAPI(
+    title="Titanic Survivor Prediction API",
+    description="A simple API for predicting whether a passenger would survive the Titanic disaster",
+    version="1.0.0"
+)
+
 #Created Redis object for connecting to REDIS queue
 redis_client = redis.Redis(
     host="localhost",
@@ -53,16 +64,6 @@ redis_client = redis.Redis(
     )
 
 logger.info("Connection to REDIS created.")
-
-# ============================================================================
-# 3) FastAPI App erstellen
-# ============================================================================
-
-app = FastAPI(
-    title="Titanic Survivor Prediction API",
-    description="A simple API for predicting whether a passenger would survive the Titanic disaster",
-    version="1.0.0"
-)
 
 # ============================================================================
 # 4) API Endpoints
@@ -82,12 +83,12 @@ def predict_survivorship(passenger: PassengerBase):
     """
     Pushes a prediction job into the REDIS queue.
     
-    - **age**: Age of the passenger
-    - **sibsp**: Number of siblings and spouse of passenger
-    - **parch**: Number of parents and children of passenger
-    - **fare**: Price of the ticket
-    - **sex**: Sex of passenger
-    - **embarked**: Port of embarkation
+    - **Age**: Age of the passenger
+    - **SibSp**: Number of siblings and spouse of passenger
+    - **Parch**: Number of parents and children of passenger
+    - **Fare**: Price of the ticket
+    - **Sex**: Sex of passenger
+    - **Embarked**: Port of embarkation
     """
     
     logger.info("POST /predict was called.")
@@ -96,9 +97,8 @@ def predict_survivorship(passenger: PassengerBase):
     task_id = str(uuid.uuid4())
     logger.info("task_id was created.")
 
-    #task_id is pushed to REDIS queue called 'prediction_queue'
-    redis_client.rpush("prediction_queue", task_id)
-    logger.info("Task id was pushed to the prediction_queue.")
+    #TODO - Issue with the order results in data not found
+    #TODO - add error handling - redis not available
     #Then the passenger data is set using the id 'task:...'
     redis_client.set(
         f"task:{task_id}",
@@ -106,6 +106,10 @@ def predict_survivorship(passenger: PassengerBase):
         )
     logger.info("Passenger data was pushed pushed to REDIS queue using 'task:{task_id}'.")
 
+    #task_id is pushed to REDIS queue called 'prediction_queue'
+    redis_client.rpush("prediction_queue", task_id)
+    logger.info("Task id was pushed to the prediction_queue.")
+    
     logger.info("POST /predict was finished. taks_id is returned.")
     return {"task_id": task_id}
     
@@ -117,10 +121,13 @@ def get_prediction_result(task_id: str):
     
     - **task_id**: Task id that was given when a prediction was requested
     """
+    #TODO - Add error handling, task id not existing
+    #       redis not available
     logger.info("GET /result/{task_id} was called.")
     
-    prediction_result = redis_client.get(f"task:{task_id}")
+    prediction = redis_client.get(f"prediction:{task_id}")
     logger.info("Prediction result was retrieved from the REDIS queue.")
     
     logger.info("GET /result/{task_id} was finished.")
-    return prediction_result
+    #return prediction_json
+    return json.loads(prediction)
