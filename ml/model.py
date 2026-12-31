@@ -15,7 +15,7 @@ def load_model():
     -------
     model: model.pkl file from the models folder
     """
-    return joblib.load(r".\models\model.pkl")
+    return joblib.load("./models/model.pkl")
 
 def predict(model, passenger_data):
     """

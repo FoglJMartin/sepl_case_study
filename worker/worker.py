@@ -1,3 +1,4 @@
+import os
 import json
 import redis
 import pandas as pd
@@ -5,8 +6,8 @@ import pandas as pd
 from ml.model import load_model, predict
 
 redis_client = redis.Redis(
-    host="localhost",
-    port=6379,
+    host=os.getenv("REDIS_HOST", "localhost"),
+    port=int(os.getenv("REDIS_PORT", 6379)),
     decode_responses=True,
     socket_timeout=None
 )

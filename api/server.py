@@ -56,12 +56,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
-#Created Redis object for connecting to REDIS queue
 redis_client = redis.Redis(
-    host="localhost",
-    port=6379,
+    host=os.getenv("REDIS_HOST", "localhost"),
+    port=int(os.getenv("REDIS_PORT", 6379)),
     decode_responses=True
-    )
+)
 
 logger.info("Connection to REDIS created.")
 
