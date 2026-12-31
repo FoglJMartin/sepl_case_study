@@ -6,10 +6,11 @@ SimpleImputer - Replaces missing values using e.g. mean, median
 ColumnTransformer -   
 OneHotEncoder - Encodes categorical features, in this case Sex, Embarked, Pclass  
 """
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
 from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
 
 def create_preprocessor(scale_numeric=False):
     """

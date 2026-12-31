@@ -5,16 +5,18 @@ It contains two endpoints:
 POST /predict
 GET /result/{task_id}
 """
-import os
 import json
-import uuid
-import redis
 import logging
 import logging.config
+import os
+import uuid
 from pathlib import Path
 from typing import Literal
+
+import redis
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+
 
 # ============================================================================
 # 1) Pydantic Models (Datenmodelle)
@@ -58,7 +60,7 @@ app = FastAPI(
 
 redis_client = redis.Redis(
     host=os.getenv("REDIS_HOST", "localhost"),
-    port=int(os.getenv("REDIS_PORT", 6379)),
+    port=int(os.getenv("REDIS_PORT", "6379")),
     decode_responses=True
 )
 

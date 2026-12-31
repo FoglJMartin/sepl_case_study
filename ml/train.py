@@ -2,16 +2,13 @@
 File for creating/training the model and saving it
 """
 import joblib
-import pandas as pd
 import matplotlib.pyplot as plt
-
-from sklearn.pipeline import Pipeline
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, roc_auc_score
-
+import pandas as pd
 from preprocessing import create_preprocessor
-
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, roc_auc_score
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
 
 #Load the titanic csv file
 df = pd.read_csv(r".\data\raw\titanic.csv")
