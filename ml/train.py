@@ -1,6 +1,7 @@
 """
 File for creating/training the model and saving it
 """
+
 import joblib
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -10,38 +11,40 @@ from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
-#Load the titanic csv file
+# Load the titanic csv file
 df = pd.read_csv(r".\data\raw\titanic.csv")
 
-#Separate features and target
-#Drop a few columns, that are not needed
+# Separate features and target
+# Drop a few columns, that are not needed
 X = df.drop(columns=["Survived", "PassengerId", "Name", "Cabin", "Ticket"])
 y = df["Survived"]
 
 
-#Split dataset for model evaluation
+# Split dataset for model evaluation
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 
-#Withouth any settings 
-#Accuracy: 0.8212
-#ROC-AUC: 0.8893
-#Combine preprocessing and model
-model = Pipeline([
-    ("preprocessing", create_preprocessor(scale_numeric=True)),
-    ("classifier", RandomForestClassifier(random_state=42))
-])
+# Withouth any settings
+# Accuracy: 0.8212
+# ROC-AUC: 0.8893
+# Combine preprocessing and model
+model = Pipeline(
+    [
+        ("preprocessing", create_preprocessor(scale_numeric=True)),
+        ("classifier", RandomForestClassifier(random_state=42)),
+    ]
+)
 
-#Train model
+# Train model
 model.fit(X_train, y_train)
 
-#Save model
+# Save model
 joblib.dump(model, r".\models\model.pkl")
 
 print("Model saved successfully!")
 
-#Evaluate model
+# Evaluate model
 predictions = model.predict(X_test)
 accuracy = accuracy_score(y_test, predictions)
 
